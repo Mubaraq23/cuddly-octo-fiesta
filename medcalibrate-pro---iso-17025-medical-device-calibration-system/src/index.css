@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  
+  --color-brand-bg: #0a0c10;
+  --color-sidebar-bg: #0d1117;
+  --color-card-bg: #11141b;
+  --color-border-subtle: #1e293b;
+  
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+}
+
+@layer base {
+  body {
+    @apply antialiased text-slate-300 bg-brand-bg select-none;
+  }
+}
+
+.glass-card {
+  @apply bg-card-bg border border-slate-800 shadow-2xl;
+}
+
+.table-row-hover {
+  @apply hover:bg-slate-800/20 transition-colors;
+}
+
+.tab-active {
+  @apply bg-slate-800/50 text-emerald-400 border border-emerald-900/30;
+}

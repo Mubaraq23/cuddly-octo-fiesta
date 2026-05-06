@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isEmailVerified() { return request.auth.token.email_verified == true; }
+    function getUserData() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasRole(role) { return isSignedIn() && getUserData().role == role; }
+    function isAdmin() { return hasRole('ADMIN'); }
+    function isTechnician() { return hasRole('TECHNICIAN'); }
+    function isSupervisor() { return hasRole('SUPERVISOR'); }
+    function isQualityManager() { return hasRole('QUALITY_MANAGER'); }
+    
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId && !request.resource.data.role.matches('ADMIN|QUALITY_MANAGER');
+      allow update: if (isSignedIn() && request.auth.uid == userId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'signatureUrl']))
+                   || isAdmin();
+    }
+
+    // Customers
+    match /customers/{customerId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() || isQualityManager();
+    }
+
+    // Devices
+    match /devices/{deviceId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() || isTechnician() || isQualityManager();
+    }
+
+    // Standards
+    match /standards/{standardId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() || isQualityManager();
+    }
+
+    // Templates
+    match /templates/{templateId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() || isQualityManager() || isTechnician();
+    }
+
+    // Orders
+    match /orders/{orderId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() || isQualityManager() || isTechnician();
+      allow update: if isSignedIn() && (isAdmin() || isQualityManager() || isTechnician() || isSupervisor());
+    }
+
+    // Records
+    match /records/{recordId} {
+      allow read: if isSignedIn();
+      allow create: if isTechnician();
+      allow update: if isTechnician() || isSupervisor() || isQualityManager() || isAdmin();
+    }
+
+    // Certificates
+    match /certificates/{certId} {
+      allow read: if true; // Publicly verifiable via QR
+      allow create: if isSupervisor() || isQualityManager() || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+  }
+}

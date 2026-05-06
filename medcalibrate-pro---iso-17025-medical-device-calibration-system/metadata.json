@@ -1,0 +1,6 @@
+{
+  "name": "MedCalibrate Pro - ISO 17025 Medical Device Calibration System",
+  "description": "A comprehensive, Kemenkes RI-compliant calibration management system with role-based access, automated uncertainty calculations, and professional PDF certificate generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["Calibration Management", "ISO 17025 Compliance", "Role-Based Access Control", "Automated Metrological Calculations"]
+}

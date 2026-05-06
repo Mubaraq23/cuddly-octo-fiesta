@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System users with role-based access",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "TECHNICIAN", "SUPERVISOR", "QUALITY_MANAGER", "CUSTOMER"] },
+        "signatureUrl": { "type": "string" },
+        "pii": {
+          "type": "object",
+          "properties": {
+            "phoneNumber": { "type": "string" },
+            "address": { "type": "string" }
+          }
+        }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Clinic, Hospital, or Lab owning devices",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "contactPerson": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "MedicalDevice": {
+      "title": "Medical Device",
+      "description": "Device to be calibrated",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "manufacturer": { "type": "string" },
+        "model": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "deviceType": { "type": "string" },
+        "specifications": { "type": "object" }
+      },
+      "required": ["name", "serialNumber", "customerId"]
+    },
+    "ReferenceStandard": {
+      "title": "Reference Standard",
+      "description": "Calibrated tools used to calibrate other devices",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "calibrationDate": { "type": "string", "format": "date-time" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "kFactor": { "type": "number" },
+        "uncert": { "type": "number" }
+      },
+      "required": ["name", "serialNumber"]
+    },
+    "CalibrationTemplate": {
+      "title": "Calibration Template",
+      "description": "Protocol for specific device types",
+      "type": "object",
+      "properties": {
+        "deviceType": { "type": "string" },
+        "points": { "type": "array" },
+        "units": { "type": "string" },
+        "authorId": { "type": "string" }
+      },
+      "required": ["deviceType"]
+    },
+    "WorkOrder": {
+      "title": "Work Order",
+      "description": "A scheduled or pending calibration task",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "technicianId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "REVIEW", "COMPLETED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "deviceId", "status"]
+    },
+    "CalibrationRecord": {
+      "title": "Calibration Record",
+      "description": "Detailed measurements and calculations",
+      "type": "object",
+      "properties": {
+        "workOrderId": { "type": "string" },
+        "temp": { "type": "number" },
+        "humidity": { "type": "number" },
+        "measurements": { "type": "array" },
+        "uncertainty": { "type": "object" },
+        "supervisorId": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["workOrderId", "measurements"]
+    },
+    "Certificate": {
+      "title": "Calibration Certificate",
+      "description": "Final PDF and metadata",
+      "type": "object",
+      "properties": {
+        "certificateNumber": { "type": "string" },
+        "recordId": { "type": "string" },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "pdfUrl": { "type": "string" },
+        "qrHash": { "type": "string" }
+      },
+      "required": ["certificateNumber", "recordId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/customers/{customerId}": { "schema": "Customer", "description": "Client organizations" },
+    "/devices/{deviceId}": { "schema": "MedicalDevice", "description": "Medical device inventory" },
+    "/standards/{standardId}": { "schema": "ReferenceStandard", "description": "Internal standards inventory" },
+    "/templates/{templateId}": { "schema": "CalibrationTemplate", "description": "Calibration protocols" },
+    "/orders/{orderId}": { "schema": "WorkOrder", "description": "Service orders" },
+    "/records/{recordId}": { "schema": "CalibrationRecord", "description": "Raw and calculated data" },
+    "/certificates/{certId}": { "schema": "Certificate", "description": "Issued certificates" }
+  }
+}
